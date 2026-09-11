@@ -70,3 +70,88 @@ export interface Seat {
   y: number;
   isPublicListed: boolean;
 }
+
+export interface CreatePgRequest {
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  genderType: GenderType;
+  amenities: string[];
+  coverPhotos: string[];
+  featureConfig?: PgFeatureConfig;
+}
+
+export interface UpdatePgRequest {
+  name?: string;
+  address?: string;
+  lat?: number;
+  lng?: number;
+  genderType?: GenderType;
+  amenities?: string[];
+  coverPhotos?: string[];
+  featureConfig?: PgFeatureConfig;
+}
+
+export interface CreateFloorRequest {
+  floorNumber: number;
+  label: string;
+}
+
+export interface UpdateFloorRequest {
+  floorNumber?: number;
+  label?: string;
+}
+
+export interface CreateRoomRequest {
+  roomNumber: string;
+  roomType: RoomType;
+  genderRestriction?: string;
+  baseRent: number;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface UpdateRoomRequest {
+  roomNumber?: string;
+  roomType?: RoomType;
+  genderRestriction?: string;
+  baseRent?: number;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}
+
+export interface CreateSeatRequest {
+  label: string;
+  x?: number;
+  y?: number;
+  status?: SeatStatus;
+  isPublicListed?: boolean;
+}
+
+export interface UpdateSeatRequest {
+  label?: string;
+  x?: number;
+  y?: number;
+  status?: SeatStatus;
+  isPublicListed?: boolean;
+}
+
+export interface CreateJoinCodeRequest {
+  pgId: string;
+  seatId?: string;
+  expiresInHours?: number;
+}
+
+export interface SubmitJoinRequestRequest {
+  joinCode: string;
+}
+
+export interface ReviewJoinRequestRequest {
+  membershipId: string;
+  approve: boolean;
+}

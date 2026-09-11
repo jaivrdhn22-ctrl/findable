@@ -1,20 +1,18 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsString, IsUUID, IsBoolean } from 'class-validator';
 
 export class SubmitJoinRequestDto {
   @IsNotEmpty()
   @IsString()
   joinCode: string;
-
-  @IsNotEmpty()
-  @IsString()
-  seatId: string;
 }
 
 export class ReviewJoinRequestDto {
   @IsNotEmpty()
   @IsString()
+  @IsUUID()
   membershipId: string;
 
   @IsNotEmpty()
+  @IsBoolean()
   approve: boolean;
 }

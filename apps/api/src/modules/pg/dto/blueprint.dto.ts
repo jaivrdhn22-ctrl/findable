@@ -86,3 +86,61 @@ export class SaveBlueprintDto {
   @Type(() => BlueprintFloorDto)
   floors: BlueprintFloorDto[];
 }
+
+export class BlueprintLayoutSeatDto {
+  @IsNotEmpty()
+  @IsString()
+  id: string;
+
+  @IsNotEmpty()
+  @IsNumber()
+  x: number;
+
+  @IsNotEmpty()
+  @IsNumber()
+  y: number;
+}
+
+export class BlueprintLayoutRoomDto {
+  @IsNotEmpty()
+  @IsString()
+  id: string;
+
+  @IsNotEmpty()
+  @IsNumber()
+  x: number;
+
+  @IsNotEmpty()
+  @IsNumber()
+  y: number;
+
+  @IsNotEmpty()
+  @IsNumber()
+  w: number;
+
+  @IsNotEmpty()
+  @IsNumber()
+  h: number;
+}
+
+export class BlueprintLayoutFloorDto {
+  @IsNotEmpty()
+  @IsString()
+  id: string;
+
+  @IsOptional()
+  @IsString()
+  label?: string;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BlueprintLayoutRoomDto)
+  rooms: BlueprintLayoutRoomDto[];
+}
+
+export class UpdateBlueprintLayoutDto {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BlueprintLayoutFloorDto)
+  floors: BlueprintLayoutFloorDto[];
+}
