@@ -1,0 +1,245 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  TENANT
+  STAFF
+}
+
+enum GenderType {
+  BOYS
+  GIRLS
+  CO_ED
+}
+
+enum RoomType {
+  SINGLE
+  DOUBLE
+  TRIPLE
+  DORM
+}
+
+enum SeatStatus {
+  VACANT
+  OCCUPIED
+  RESERVED
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  LEFT
+  REJECTED
+}
+
+enum JoinCodeStatus {
+  UNUSED
+  USED
+  EXPIRED
+}
+
+enum PaymentType {
+  RENT
+  DEPOSIT
+  ELECTRICITY
+  OTHER
+}
+
+enum UtilityType {
+  ELECTRICITY
+  WATER
+}
+
+enum SplitMethod {
+  EQUAL
+  METERED
+}
+
+model User {
+  id               String            @id @default(uuid())
+  phone            String            @unique
+  name             String?
+  passwordHash     String?
+  otpCode          String?
+  otpExpiresAt     DateTime?
+  role             Role              @default(TENANT)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  ownedPgs         PG[]              @relation("OwnerPgs")
+  memberships      Membership[]
+  discoveryProfile DiscoveryProfile?
+}
+
+model PG {
+  id             String           @id @default(uuid())
+  ownerId        String
+  owner          User             @relation("OwnerPgs", fields: [ownerId], references: [id])
+  name           String
+  address        String
+  lat            Float
+  lng            Float
+  genderType     GenderType
+  amenities      String[]
+  coverPhotos    String[]
+  featureConfig  Json
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  floors         Floor[]
+  memberships    Membership[]
+  joinCodes      JoinCode[]
+  notices        Notice[]
+  utilityCharges UtilityCharge[]
+}
+
+model Floor {
+  id          String   @id @default(uuid())
+  pgId        String
+  pg          PG       @relation(fields: [pgId], references: [id], onDelete: Cascade)
+  floorNumber Int
+  label       String
+  rooms       Room[]
+}
+
+model Room {
+  id                String          @id @default(uuid())
+  floorId           String
+  floor             Floor           @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  roomNumber        String
+  roomType          RoomType
+  genderRestriction String?
+  baseRent          Float
+  x                 Float
+  y                 Float
+  width             Float
+  height            Float
+  seats             Seat[]
+  utilityCharges    UtilityCharge[]
+}
+
+model Seat {
+  id                 String               @id @default(uuid())
+  roomId             String
+  room               Room                 @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  label              String
+  status             SeatStatus           @default(VACANT)
+  x                  Float
+  y                  Float
+  isPublicListed     Boolean              @default(true)
+  memberships        Membership[]
+  marketplaceListing MarketplaceListing?
+}
+
+model Membership {
+  id         String           @id @default(uuid())
+  tenantId   String
+  tenant     User             @relation(fields: [tenantId], references: [id])
+  pgId       String
+  pg         PG               @relation(fields: [pgId], references: [id])
+  seatId     String
+  seat       Seat             @relation(fields: [seatId], references: [id])
+  status     MembershipStatus @default(PENDING)
+  joinDate   DateTime?
+  exitDate   DateTime?
+  joinCodeId String?
+  joinCode   JoinCode?        @relation(fields: [joinCodeId], references: [id])
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  payments   Payment[]
+  agreements Agreement[]
+}
+
+model JoinCode {
+  id          String         @id @default(uuid())
+  pgId        String
+  pg          PG             @relation(fields: [pgId], references: [id])
+  code        String         @unique
+  seatId      String?
+  expiresAt   DateTime
+  status      JoinCodeStatus @default(UNUSED)
+  createdBy   String
+  createdAt   DateTime       @default(now())
+  memberships Membership[]
+}
+
+model Payment {
+  id           String      @id @default(uuid())
+  membershipId String
+  membership   Membership  @relation(fields: [membershipId], references: [id])
+  type         PaymentType
+  amount       Float
+  dueDate      DateTime
+  paidAt       DateTime?
+  status       String
+  method       String?
+  gatewayRef   String?
+  invoiceUrl   String?
+  createdAt    DateTime    @default(now())
+}
+
+model Agreement {
+  id            String     @id @default(uuid())
+  membershipId  String
+  membership    Membership @relation(fields: [membershipId], references: [id])
+  documentUrl   String
+  signedAt      DateTime?
+  validUntil    DateTime
+  termsSnapshot Json
+  createdAt     DateTime   @default(now())
+}
+
+model Notice {
+  id        String   @id @default(uuid())
+  pgId      String
+  pg        PG       @relation(fields: [pgId], references: [id])
+  title     String
+  body      String
+  target    String?
+  createdAt DateTime @default(now())
+}
+
+model UtilityCharge {
+  id                 String      @id @default(uuid())
+  roomId             String
+  room               Room        @relation(fields: [roomId], references: [id])
+  pgId               String
+  pg                 PG          @relation(fields: [pgId], references: [id])
+  type               UtilityType
+  amount             Float
+  billingPeriodStart DateTime
+  billingPeriodEnd   DateTime
+  splitMethod        SplitMethod
+  createdAt          DateTime    @default(now())
+}
+
+model MarketplaceListing {
+  id                String   @id @default(uuid())
+  seatId            String   @unique
+  seat              Seat     @relation(fields: [seatId], references: [id])
+  isActive          Boolean  @default(true)
+  displayGenderPref String?
+  displayRent       Float?
+  displayAmenities  String[]
+  publicNote        String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model DiscoveryProfile {
+  id                 String   @id @default(uuid())
+  tenantId           String   @unique
+  tenant             User     @relation(fields: [tenantId], references: [id])
+  occupationCategory String?
+  ageBand            String?
+  nonSmoker          Boolean  @default(true)
+  shortBlurb         String?
+  optedIn            Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
