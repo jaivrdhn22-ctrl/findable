@@ -114,6 +114,9 @@ importers:
       '@babel/runtime':
         specifier: ^7.23.7
         version: 7.29.7
+      '@expo/vector-icons':
+        specifier: ^15.1.1
+        version: 15.1.1(expo-font@57.0.4)(react-native@0.73.2)(react@18.2.0)
       '@findable/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
@@ -2174,6 +2177,18 @@ packages:
       react-native: '*'
     dependencies:
       expo-font: 11.10.3(expo@50.0.21)
+      react: 18.2.0
+      react-native: 0.73.2(@babel/core@7.29.7)(@babel/preset-env@7.29.7)(react@18.2.0)
+    dev: false
+
+  /@expo/vector-icons@15.1.1(expo-font@57.0.4)(react-native@0.73.2)(react@18.2.0):
+    resolution: {integrity: sha512-Iu2VkcoI5vygbtYngm7jb4ifxElNVXQYdDrYkT7UCEIiKLeWnQY0wf2ZhHZ+Wro6Sc5TaumpKUOqDRpLi5rkvw==}
+    peerDependencies:
+      expo-font: '>=14.0.4'
+      react: '*'
+      react-native: '*'
+    dependencies:
+      expo-font: 57.0.4(expo@50.0.21)(react-native@0.73.2)(react@18.2.0)
       react: 18.2.0
       react-native: 0.73.2(@babel/core@7.29.7)(@babel/preset-env@7.29.7)(react@18.2.0)
     dev: false
@@ -6260,6 +6275,19 @@ packages:
     dependencies:
       expo: 50.0.21(@babel/core@7.29.7)(@react-native/babel-preset@0.87.1)(react-native@0.73.2)(react@18.2.0)
       fontfaceobserver: 2.3.0
+    dev: false
+
+  /expo-font@57.0.4(expo@50.0.21)(react-native@0.73.2)(react@18.2.0):
+    resolution: {integrity: sha512-7WOMC2oA6xCfOm8bbofqWn2bIqyWFm7YLEnpc/gA1MJH0Ll0TfT/3+CqRkoW2eNRWMS8sxrz5WukUmSvmNquHA==}
+    peerDependencies:
+      expo: '*'
+      react: '*'
+      react-native: '*'
+    dependencies:
+      expo: 50.0.21(@babel/core@7.29.7)(@react-native/babel-preset@0.87.1)(react-native@0.73.2)(react@18.2.0)
+      fontfaceobserver: 2.3.0
+      react: 18.2.0
+      react-native: 0.73.2(@babel/core@7.29.7)(@babel/preset-env@7.29.7)(react@18.2.0)
     dev: false
 
   /expo-keep-awake@12.8.2(expo@50.0.21):

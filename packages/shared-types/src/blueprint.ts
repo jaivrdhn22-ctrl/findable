@@ -1,4 +1,4 @@
-import { SeatStatus } from './pg';
+import { SeatStatus, RoomType } from './pg';
 
 export interface BlueprintSeat {
   id: string;
@@ -12,6 +12,8 @@ export interface BlueprintSeat {
 export interface BlueprintRoom {
   id: string;
   label: string;
+  roomType?: RoomType;
+  floorId: string;
   x: number;
   y: number;
   w: number;

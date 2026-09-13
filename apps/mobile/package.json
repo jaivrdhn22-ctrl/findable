@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@babel/runtime": "^7.23.7",
+    "@expo/vector-icons": "^15.1.1",
     "@findable/shared-types": "workspace:*",
     "@react-navigation/native": "^6.1.9",
     "@react-navigation/native-stack": "^6.9.17",

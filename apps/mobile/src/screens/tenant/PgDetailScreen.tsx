@@ -16,6 +16,7 @@ export const PgDetailScreen = ({ route }: any) => {
       {
         id: 'room-101',
         label: '101',
+        floorId: 'public-f1',
         x: 20,
         y: 20,
         w: 160,

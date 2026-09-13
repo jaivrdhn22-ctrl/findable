@@ -11,7 +11,7 @@ import { UpdateSeatDto } from './dto/update-seat.dto';
 import { SaveBlueprintDto, UpdateBlueprintLayoutDto } from './dto/blueprint.dto';
 import { BusinessErrorCode, BusinessException } from '../../common/exceptions/business.exception';
 import { SeatStatus as PrismaSeatStatus, Floor, Room, Seat, PG } from '@prisma/client';
-import { BlueprintData, BlueprintFloor, BlueprintRoom, BlueprintSeat, SeatStatus as SharedSeatStatus } from '@findable/shared-types';
+import { BlueprintData, BlueprintFloor, BlueprintRoom, BlueprintSeat, SeatStatus as SharedSeatStatus, RoomType as SharedRoomType } from '@findable/shared-types';
 
 @Injectable()
 export class PgService {
@@ -457,6 +457,8 @@ export class PgService {
     return {
       id: room.id,
       label: room.roomNumber,
+      roomType: room.roomType as SharedRoomType,
+      floorId: room.floorId,
       x: room.x,
       y: room.y,
       w: room.width,

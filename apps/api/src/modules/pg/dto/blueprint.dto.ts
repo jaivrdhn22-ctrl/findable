@@ -1,6 +1,6 @@
-import { IsNotEmpty, IsString, IsArray, ValidateNested, IsNumber, IsBoolean, IsOptional } from 'class-validator';
+import { IsNotEmpty, IsString, IsArray, ValidateNested, IsNumber, IsBoolean, IsOptional, IsEnum } from 'class-validator';
 import { Type } from 'class-transformer';
-import { SeatStatus } from '@prisma/client';
+import { SeatStatus, RoomType } from '@prisma/client';
 
 export class BlueprintSeatDto {
   @IsNotEmpty()
@@ -34,6 +34,10 @@ export class BlueprintRoomDto {
   @IsNotEmpty()
   @IsString()
   label: string;
+
+  @IsOptional()
+  @IsEnum(RoomType)
+  roomType?: RoomType;
 
   @IsNotEmpty()
   @IsNumber()
