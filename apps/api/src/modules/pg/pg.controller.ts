@@ -1,5 +1,20 @@
-import { Controller, Get, Post, Put, Patch, Delete, Body, Param, UseGuards, Request, HttpCode, HttpStatus } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  Request,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import { PgService } from './pg.service';
+import { LayoutService } from './layout/layout.service';
+import { SceneService } from './scene/scene.service';
+import { PgStructureService } from './pg-structure.service';
 import { CreatePgDto } from './dto/create-pg.dto';
 import { UpdatePgDto } from './dto/update-pg.dto';
 import { CreateFloorDto } from './dto/create-floor.dto';
@@ -8,78 +23,110 @@ import { CreateRoomDto } from './dto/create-room.dto';
 import { UpdateRoomDto } from './dto/update-room.dto';
 import { CreateSeatDto } from './dto/create-seat.dto';
 import { UpdateSeatDto } from './dto/update-seat.dto';
-import { SaveBlueprintDto, UpdateBlueprintLayoutDto } from './dto/blueprint.dto';
+import { UpdateBlueprintLayoutDto } from './dto/blueprint.dto';
+import { UpdatePgLayoutDto, ReorderFloorsDto } from './dto/layout.dto';
+import { CreatePgSetupDto } from './dto/pg-setup.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { PgOwnerGuard } from './guards/pg-owner.guard';
 import { PgNestedResourceGuard } from './guards/pg-nested-resource.guard';
 import { Role } from '@prisma/client';
-import { BlueprintData } from '@findable/shared-types';
 
 @Controller('pgs')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.OWNER)
 export class PgController {
-  constructor(private readonly pgService: PgService) {}
+  constructor(
+    private readonly pgService: PgService,
+    private readonly layoutService: LayoutService,
+    private readonly sceneService: SceneService,
+    private readonly structureService: PgStructureService,
+  ) {}
 
-  // PG CRUD
+  @Post('setup')
+  async createSetup(@Request() req: any, @Body() dto: CreatePgSetupDto) {
+    return this.structureService.createPgSetup(req.user.id, dto);
+  }
+
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
   async create(@Request() req: any, @Body() dto: CreatePgDto) {
-    const ownerId = req.user?.id;
-    return this.pgService.create(ownerId, dto);
+    return this.pgService.create(req.user.id, dto);
   }
 
   @Get()
   async findAll(@Request() req: any) {
-    const ownerId = req.user?.id;
-    return this.pgService.findAll(ownerId);
+    return this.pgService.findAll(req.user.id);
   }
 
-  @Get(':id')
-  async findOne(@Param('id') id: string) {
-    return this.pgService.findOne(id);
-  }
-
-  @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
+  @Get(':pgId/scene-graph')
   @UseGuards(PgOwnerGuard)
-  async update(@Param('id') id: string, @Body() dto: UpdatePgDto) {
-    return this.pgService.update(id, dto);
+  async getSceneGraph(@Param('pgId') pgId: string) {
+    return this.sceneService.getSceneGraph(pgId);
   }
 
-  @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
+  @Get(':pgId/layout')
+  @UseGuards(PgOwnerGuard)
+  async getLayout(@Param('pgId') pgId: string) {
+    return this.layoutService.getLayout(pgId);
+  }
+
+  @Patch(':pgId/layout')
+  @UseGuards(PgOwnerGuard)
+  async updateLayout(@Param('pgId') pgId: string, @Body() dto: UpdatePgLayoutDto) {
+    return this.layoutService.updateLayout(pgId, dto);
+  }
+
+  @Post(':pgId/layout/auto')
+  @UseGuards(PgOwnerGuard)
+  async applyAutoLayout(@Param('pgId') pgId: string) {
+    return this.layoutService.applyAutoLayout(pgId);
+  }
+
+  @Patch(':pgId/floors/reorder')
+  @UseGuards(PgOwnerGuard)
+  async reorderFloors(@Param('pgId') pgId: string, @Body() dto: ReorderFloorsDto) {
+    return this.structureService.reorderFloors(pgId, dto.floors);
+  }
+
+  @Get(':pgId')
+  @UseGuards(PgOwnerGuard)
+  async findOne(@Param('pgId') pgId: string) {
+    return this.pgService.findOne(pgId);
+  }
+
+  @Patch(':pgId')
+  @UseGuards(PgOwnerGuard)
+  async update(@Param('pgId') pgId: string, @Body() dto: UpdatePgDto) {
+    return this.pgService.update(pgId, dto);
+  }
+
+  @Delete(':pgId')
   @UseGuards(PgOwnerGuard)
   @HttpCode(HttpStatus.OK)
-  async delete(@Param('id') id: string) {
-    return this.pgService.delete(id);
+  async delete(@Param('pgId') pgId: string) {
+    return this.pgService.delete(pgId);
   }
 
-  // Floor CRUD
   @Post(':pgId/floors')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
   @UseGuards(PgOwnerGuard)
   async createFloor(@Param('pgId') pgId: string, @Body() dto: CreateFloorDto) {
     return this.pgService.createFloor(pgId, dto);
   }
 
   @Get(':pgId/floors')
+  @UseGuards(PgOwnerGuard)
   async getFloors(@Param('pgId') pgId: string) {
     return this.pgService.getFloors(pgId);
   }
 
   @Get(':pgId/floors/:floorId')
+  @UseGuards(PgOwnerGuard)
   async getFloor(@Param('pgId') pgId: string, @Param('floorId') floorId: string) {
     return this.pgService.getFloor(pgId, floorId);
   }
 
   @Patch(':pgId/floors/:floorId')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
   @UseGuards(PgNestedResourceGuard)
   async updateFloor(
     @Param('pgId') pgId: string,
@@ -90,18 +137,13 @@ export class PgController {
   }
 
   @Delete(':pgId/floors/:floorId')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
   @UseGuards(PgNestedResourceGuard)
   @HttpCode(HttpStatus.OK)
   async deleteFloor(@Param('pgId') pgId: string, @Param('floorId') floorId: string) {
     return this.pgService.deleteFloor(pgId, floorId);
   }
 
-  // Room CRUD
   @Post(':pgId/floors/:floorId/rooms')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
   @UseGuards(PgNestedResourceGuard)
   async createRoom(
     @Param('pgId') pgId: string,
@@ -112,11 +154,13 @@ export class PgController {
   }
 
   @Get(':pgId/floors/:floorId/rooms')
+  @UseGuards(PgOwnerGuard)
   async getRooms(@Param('pgId') pgId: string, @Param('floorId') floorId: string) {
     return this.pgService.getRooms(pgId, floorId);
   }
 
   @Get(':pgId/floors/:floorId/rooms/:roomId')
+  @UseGuards(PgNestedResourceGuard)
   async getRoom(
     @Param('pgId') pgId: string,
     @Param('floorId') floorId: string,
@@ -126,8 +170,6 @@ export class PgController {
   }
 
   @Patch(':pgId/floors/:floorId/rooms/:roomId')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
   @UseGuards(PgNestedResourceGuard)
   async updateRoom(
     @Param('pgId') pgId: string,
@@ -139,8 +181,6 @@ export class PgController {
   }
 
   @Delete(':pgId/floors/:floorId/rooms/:roomId')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
   @UseGuards(PgNestedResourceGuard)
   @HttpCode(HttpStatus.OK)
   async deleteRoom(
@@ -151,10 +191,7 @@ export class PgController {
     return this.pgService.deleteRoom(pgId, floorId, roomId);
   }
 
-  // Seat CRUD
   @Post(':pgId/floors/:floorId/rooms/:roomId/seats')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
   @UseGuards(PgNestedResourceGuard)
   async createSeat(
     @Param('pgId') pgId: string,
@@ -166,6 +203,7 @@ export class PgController {
   }
 
   @Get(':pgId/floors/:floorId/rooms/:roomId/seats')
+  @UseGuards(PgNestedResourceGuard)
   async getSeats(
     @Param('pgId') pgId: string,
     @Param('floorId') floorId: string,
@@ -175,6 +213,7 @@ export class PgController {
   }
 
   @Get(':pgId/floors/:floorId/rooms/:roomId/seats/:seatId')
+  @UseGuards(PgNestedResourceGuard)
   async getSeat(
     @Param('pgId') pgId: string,
     @Param('floorId') floorId: string,
@@ -185,8 +224,6 @@ export class PgController {
   }
 
   @Patch(':pgId/floors/:floorId/rooms/:roomId/seats/:seatId')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
   @UseGuards(PgNestedResourceGuard)
   async updateSeat(
     @Param('pgId') pgId: string,
@@ -199,8 +236,6 @@ export class PgController {
   }
 
   @Delete(':pgId/floors/:floorId/rooms/:roomId/seats/:seatId')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
   @UseGuards(PgNestedResourceGuard)
   @HttpCode(HttpStatus.OK)
   async deleteSeat(
@@ -212,37 +247,24 @@ export class PgController {
     return this.pgService.deleteSeat(pgId, floorId, roomId, seatId);
   }
 
-  // Blueprint API
-  @Get(':id/blueprint')
-  async getBlueprint(@Param('id') id: string): Promise<BlueprintData> {
-    return this.pgService.getBlueprint(id);
-  }
-
-  @Post(':id/blueprint')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
+  @Get(':pgId/blueprint')
   @UseGuards(PgOwnerGuard)
-  async saveBlueprint(@Param('id') id: string, @Body() dto: SaveBlueprintDto) {
-    // This is for full blueprint replacement - delegates to layout update for now
-    return this.pgService.updateBlueprintLayout(id, dto as any);
+  async getBlueprint(@Param('pgId') pgId: string) {
+    return this.pgService.getBlueprint(pgId);
   }
 
-  @Patch(':id/blueprint/layout')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
+  @Patch(':pgId/blueprint/layout')
   @UseGuards(PgOwnerGuard)
-  async updateBlueprintLayout(@Param('id') id: string, @Body() dto: UpdateBlueprintLayoutDto) {
-    return this.pgService.updateBlueprintLayout(id, dto);
+  async updateBlueprintLayout(@Param('pgId') pgId: string, @Body() dto: UpdateBlueprintLayoutDto) {
+    return this.pgService.updateBlueprintLayout(pgId, dto);
   }
 
-  @Patch(':id/blueprint/seats')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.OWNER)
+  @Patch(':pgId/blueprint/seats')
   @UseGuards(PgOwnerGuard)
   async updateSeatPositions(
-    @Param('id') id: string,
+    @Param('pgId') pgId: string,
     @Body() seatUpdates: { id: string; x: number; y: number }[],
   ) {
-    return this.pgService.updateSeatPositions(id, seatUpdates);
+    return this.pgService.updateSeatPositions(pgId, seatUpdates);
   }
 }

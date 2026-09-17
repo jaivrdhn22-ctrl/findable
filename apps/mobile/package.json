@@ -16,7 +16,10 @@
     "@findable/shared-types": "workspace:*",
     "@react-navigation/native": "^6.1.9",
     "@react-navigation/native-stack": "^6.9.17",
+    "@react-three/drei": "^9.122.0",
+    "@react-three/fiber": "^8.18.0",
     "expo": "~50.0.0",
+    "expo-gl": "^57.0.2",
     "expo-status-bar": "~1.11.1",
     "react": "18.2.0",
     "react-native": "0.73.2",
@@ -24,12 +27,14 @@
     "react-native-screens": "~3.29.0",
     "react-native-svg": "14.1.0",
     "socket.io-client": "^4.7.4",
+    "three": "^0.186.0",
     "zustand": "^4.5.0"
   },
   "devDependencies": {
     "@babel/core": "^7.23.7",
     "@types/node": "^20.11.0",
     "@types/react": "~18.2.45",
+    "@types/three": "^0.186.0",
     "typescript": "^5.3.3"
   },
   "private": true

@@ -33,7 +33,7 @@ export const useBlueprint = (pgId?: string): UseBlueprintReturn => {
   const [error, setError] = useState<string | null>(null);
   const [pendingChanges, setPendingChanges] = useState(false);
 
-  const debounceTimers = useRef<Map<string, NodeJS.Timeout>>(new Map());
+  const debounceTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
   const pendingRoomUpdates = useRef<Map<string, { x: number; y: number; w: number; h: number }>>(new Map());
   const pendingSeatUpdates = useRef<Map<string, { x: number; y: number }>>(new Map());
 

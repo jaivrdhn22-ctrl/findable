@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { PgService } from './pg.service';
+import { PgStructureService } from './pg-structure.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BusinessErrorCode, BusinessException } from '../../common/exceptions/business.exception';
 import { GenderType, RoomType, SeatStatus } from '@prisma/client';
@@ -39,6 +40,13 @@ const mockPrisma = {
   $transaction: jest.fn((fn) => fn(mockPrisma)),
 };
 
+const mockStructureService = {
+  assertFloorDeletable: jest.fn(),
+  assertRoomDeletable: jest.fn(),
+  assertSeatDeletable: jest.fn(),
+  validateSeatStatusChange: jest.fn(),
+};
+
 describe('PgService', () => {
   let service: PgService;
 
@@ -47,6 +55,7 @@ describe('PgService', () => {
       providers: [
         PgService,
         { provide: PrismaService, useValue: mockPrisma },
+        { provide: PgStructureService, useValue: mockStructureService },
       ],
     }).compile();
 
@@ -81,13 +90,14 @@ describe('PgService', () => {
       expect(result).toEqual(expectedPg);
     });
 
-    it('should find all PGs', async () => {
-      const pgs = [{ id: 'pg-1' }, { id: 'pg-2' }];
+    it('should find all PGs for owner with summary', async () => {
+      const pgs = [{ id: 'pg-1', floors: [] }, { id: 'pg-2', floors: [] }];
       mockPrisma.pG.findMany.mockResolvedValue(pgs);
 
-      const result = await service.findAll();
+      const result = await service.findAll('owner-123');
 
-      expect(result).toEqual(pgs);
+      expect(mockPrisma.pG.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { ownerId: 'owner-123' } }));
+      expect(result[0].summary).toBeDefined();
     });
 
     it('should throw PG_NOT_FOUND when PG not found', async () => {
@@ -168,7 +178,7 @@ describe('PgService', () => {
       const result = await service.createRoom(pgId, floorId, createRoomDto);
 
       expect(mockPrisma.room.create).toHaveBeenCalledWith({
-        data: { floorId, ...createRoomDto },
+        data: expect.objectContaining({ floorId, roomNumber: '101', capacity: 1 }),
       });
       expect(result).toEqual(expectedRoom);
     });
@@ -218,14 +228,14 @@ describe('PgService', () => {
       const createSeatDto = { label: 'A', x: 10, y: 20 };
       const expectedSeat = { id: 'seat-123', roomId, ...createSeatDto, status: SeatStatus.VACANT, isPublicListed: true };
 
-      mockPrisma.room.findUnique.mockResolvedValue({ id: roomId, floorId });
+      mockPrisma.room.findUnique.mockResolvedValue({ id: roomId, floorId, capacity: 2, seats: [] });
       mockPrisma.seat.findFirst.mockResolvedValue(null);
       mockPrisma.seat.create.mockResolvedValue(expectedSeat);
 
       const result = await service.createSeat(pgId, floorId, roomId, createSeatDto);
 
       expect(mockPrisma.seat.create).toHaveBeenCalledWith({
-        data: { roomId, ...createSeatDto, status: SeatStatus.VACANT, isPublicListed: true },
+        data: expect.objectContaining({ roomId, label: 'A', status: SeatStatus.VACANT }),
       });
       expect(result).toEqual(expectedSeat);
     });
@@ -236,7 +246,7 @@ describe('PgService', () => {
       const roomId = 'room-789';
       const createSeatDto = { label: 'A' };
 
-      mockPrisma.room.findUnique.mockResolvedValue({ id: roomId, floorId });
+      mockPrisma.room.findUnique.mockResolvedValue({ id: roomId, floorId, capacity: 2, seats: [] });
       mockPrisma.seat.findFirst.mockResolvedValue({ id: 'existing-seat' });
 
       await expect(service.createSeat(pgId, floorId, roomId, createSeatDto)).rejects.toThrow(BusinessException);
@@ -275,6 +285,7 @@ describe('PgService', () => {
               {
                 id: 'room-1',
                 roomNumber: '101',
+                roomType: RoomType.SINGLE,
                 x: 10,
                 y: 20,
                 width: 100,

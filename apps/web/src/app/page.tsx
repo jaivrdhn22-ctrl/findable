@@ -1,26 +1,24 @@
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
-export default function Home() {
+export default function LandingPage() {
   return (
-    <main style={{ padding: '4rem 2rem', textAlign: 'center' }}>
-      <h1 style={{ fontSize: '2.5rem', color: '#38bdf8' }}>Findable Owner Console</h1>
-      <p style={{ color: '#94a3b8', fontSize: '1.1rem', maxWidth: '600px', margin: '1rem auto 2rem' }}>
-        Manage PG blueprints, track seat occupancy, automate rent billing, and handle join code approvals from your web browser.
-      </p>
-      <Link
-        href="/dashboard"
-        style={{
-          display: 'inline-block',
-          backgroundColor: '#0284c7',
-          color: '#ffffff',
-          padding: '0.8rem 1.6rem',
-          borderRadius: '8px',
-          textDecoration: 'none',
-          fontWeight: 600,
-        }}
-      >
-        Go to Owner Dashboard
-      </Link>
+    <main className="flex min-h-screen flex-col items-center justify-center px-6">
+      <div className="max-w-xl text-center">
+        <p className="mb-3 text-sm uppercase tracking-widest text-primary">Findable</p>
+        <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-5xl">
+          Your PG, digitally managed
+        </h1>
+        <p className="mb-8 text-muted-foreground">
+          Owners operate their property through an interactive digital twin. Tenants manage their
+          stay in one simple interface.
+        </p>
+        <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <Link href="/login">
+            <Button>Sign in</Button>
+          </Link>
+        </div>
+      </div>
     </main>
   );
 }

@@ -1,3 +1,11 @@
+export enum PgPropertyType {
+  HOSTEL = 'HOSTEL',
+  RESIDENCY = 'RESIDENCY',
+  CO_LIVING = 'CO_LIVING',
+  APARTMENT = 'APARTMENT',
+  OTHER = 'OTHER',
+}
+
 export enum GenderType {
   BOYS = 'BOYS',
   GIRLS = 'GIRLS',
@@ -30,13 +38,19 @@ export interface PG {
   id: string;
   ownerId: string;
   name: string;
+  description?: string | null;
   address: string;
+  contactPhone?: string | null;
+  contactEmail?: string | null;
+  pgType?: PgPropertyType | string;
+  securityDepositDefault?: number | null;
   lat: number;
   lng: number;
   genderType: GenderType;
   amenities: string[];
   coverPhotos: string[];
   featureConfig: PgFeatureConfig;
+  summary?: import('./layout').PgSummary;
   createdAt: Date | string;
   updatedAt: Date | string;
 }
@@ -46,6 +60,9 @@ export interface Floor {
   pgId: string;
   floorNumber: number;
   label: string;
+  summary?: import('./layout').FloorSummary;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
 }
 
 export interface Room {
@@ -53,12 +70,15 @@ export interface Room {
   floorId: string;
   roomNumber: string;
   roomType: RoomType;
+  capacity: number;
   genderRestriction?: string | null;
   baseRent: number;
   x: number;
   y: number;
   width: number;
   height: number;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
 }
 
 export interface Seat {
@@ -73,7 +93,12 @@ export interface Seat {
 
 export interface CreatePgRequest {
   name: string;
+  description?: string;
   address: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  pgType?: PgPropertyType;
+  securityDepositDefault?: number;
   lat: number;
   lng: number;
   genderType: GenderType;
@@ -84,7 +109,12 @@ export interface CreatePgRequest {
 
 export interface UpdatePgRequest {
   name?: string;
+  description?: string;
   address?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  pgType?: PgPropertyType;
+  securityDepositDefault?: number;
   lat?: number;
   lng?: number;
   genderType?: GenderType;
@@ -106,12 +136,13 @@ export interface UpdateFloorRequest {
 export interface CreateRoomRequest {
   roomNumber: string;
   roomType: RoomType;
+  capacity?: number;
   genderRestriction?: string;
   baseRent: number;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
 }
 
 export interface UpdateRoomRequest {

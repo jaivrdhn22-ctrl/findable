@@ -1,15 +1,17 @@
-import React from 'react';
+import type { Metadata } from 'next';
+import { AppProviders } from '@/providers/app-providers';
+import './globals.css';
 
-export const metadata = {
-  title: 'Findable | PG Owner Web Dashboard',
-  description: 'Enterprise PG Management & Analytics Dashboard',
+export const metadata: Metadata = {
+  title: 'Findable | PG Management',
+  description: 'Digital PG management for owners and tenants',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body style={{ margin: 0, fontFamily: 'system-ui, sans-serif', backgroundColor: '#0f172a', color: '#f8fafc' }}>
-        {children}
+    <html lang="en" className="dark">
+      <body>
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

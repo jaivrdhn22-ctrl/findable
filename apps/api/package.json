@@ -16,6 +16,7 @@
     "prisma:push": "prisma db push"
   },
   "dependencies": {
+    "@findable/pg-scene": "workspace:*",
     "@findable/shared-types": "workspace:*",
     "@nestjs/common": "^10.3.0",
     "@nestjs/core": "^10.3.0",
@@ -35,6 +36,9 @@
     "socket.io": "^4.7.4"
   },
   "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.1",
     "@nestjs/cli": "^10.3.0",
     "@nestjs/schematics": "^10.1.0",
     "@nestjs/testing": "^10.4.22",

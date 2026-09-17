@@ -1,6 +1,8 @@
 {
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "strict": true
-  }
+    "strict": true,
+    "types": ["./src/types/three-jsx"]
+  },
+  "include": ["src/**/*", "src/types/**/*"]
 }

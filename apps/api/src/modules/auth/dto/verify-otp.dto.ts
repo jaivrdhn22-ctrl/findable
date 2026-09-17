@@ -1,12 +1,15 @@
-import { IsNotEmpty, IsPhoneNumber, IsString, Length } from 'class-validator';
+import { IsNotEmpty, IsString, Length, Matches } from 'class-validator';
 
 export class VerifyOtpDto {
   @IsNotEmpty()
-  @IsPhoneNumber()
+  @IsString()
+  @Matches(/^\+?[1-9]\d{7,14}$/, {
+    message: 'phone must be a valid international phone number',
+  })
   phone: string;
 
   @IsNotEmpty()
   @IsString()
-  @Length(4, 6)
+  @Length(6, 6)
   otpCode: string;
 }

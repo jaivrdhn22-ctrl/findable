@@ -14,7 +14,7 @@ export class PgOwnerGuard implements CanActivate {
       throw new ForbiddenException('Only PG Owners are authorized to perform this operation');
     }
 
-    const pgId = request.params.pgId || request.body.pgId;
+    const pgId = request.params.pgId || request.params.id || request.body.pgId;
     if (!pgId) {
       throw new ForbiddenException('PG ID is required');
     }

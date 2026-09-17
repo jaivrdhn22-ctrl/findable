@@ -1,5 +1,5 @@
-import { IsOptional, IsString, IsNumber, IsEnum, IsArray, IsObject } from 'class-validator';
-import { GenderType } from '@prisma/client';
+import { IsOptional, IsString, IsNumber, IsEnum, IsArray, IsObject, Min } from 'class-validator';
+import { GenderType, PgPropertyType } from '@prisma/client';
 
 export class UpdatePgDto {
   @IsOptional()
@@ -8,7 +8,28 @@ export class UpdatePgDto {
 
   @IsOptional()
   @IsString()
+  description?: string;
+
+  @IsOptional()
+  @IsString()
   address?: string;
+
+  @IsOptional()
+  @IsString()
+  contactPhone?: string;
+
+  @IsOptional()
+  @IsString()
+  contactEmail?: string;
+
+  @IsOptional()
+  @IsEnum(PgPropertyType)
+  pgType?: PgPropertyType;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  securityDepositDefault?: number;
 
   @IsOptional()
   @IsNumber()

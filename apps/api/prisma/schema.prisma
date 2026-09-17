@@ -75,22 +75,48 @@ model User {
   ownedPgs         PG[]              @relation("OwnerPgs")
   memberships      Membership[]
   discoveryProfile DiscoveryProfile?
+  refreshTokens    RefreshToken[]
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+enum PgPropertyType {
+  HOSTEL
+  RESIDENCY
+  CO_LIVING
+  APARTMENT
+  OTHER
 }
 
 model PG {
-  id             String          @id @default(uuid())
-  ownerId        String
-  owner          User            @relation("OwnerPgs", fields: [ownerId], references: [id])
-  name           String
-  address        String
-  lat            Float
-  lng            Float
-  genderType     GenderType
-  amenities      String[]
-  coverPhotos    String[]
-  featureConfig  Json
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
+  id                     String          @id @default(uuid())
+  ownerId                String
+  owner                  User            @relation("OwnerPgs", fields: [ownerId], references: [id])
+  name                   String
+  description            String?
+  address                String
+  contactPhone           String?
+  contactEmail           String?
+  pgType                 PgPropertyType  @default(OTHER)
+  securityDepositDefault Decimal?        @db.Decimal(10, 2)
+  lat                    Float
+  lng                    Float
+  genderType             GenderType
+  amenities              String[]
+  coverPhotos            String[]
+  featureConfig          Json
+  digitalTwin            Json?
+  createdAt              DateTime        @default(now())
+  updatedAt              DateTime        @updatedAt
   floors         Floor[]
   memberships    Membership[]
   joinCodes      JoinCode[]
@@ -99,11 +125,13 @@ model PG {
 }
 
 model Floor {
-  id          String @id @default(uuid())
+  id          String   @id @default(uuid())
   pgId        String
-  pg          PG     @relation(fields: [pgId], references: [id], onDelete: Cascade)
+  pg          PG       @relation(fields: [pgId], references: [id], onDelete: Cascade)
   floorNumber Int
   label       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
   rooms       Room[]
 
   @@unique([pgId, floorNumber])
@@ -115,12 +143,15 @@ model Room {
   floor             Floor           @relation(fields: [floorId], references: [id], onDelete: Cascade)
   roomNumber        String
   roomType          RoomType
+  capacity          Int
   genderRestriction String?
   baseRent          Decimal         @db.Decimal(10, 2)
   x                 Float
   y                 Float
   width             Float
   height            Float
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
   seats             Seat[]
   utilityCharges    UtilityCharge[]
 
@@ -136,6 +167,8 @@ model Seat {
   x                  Float
   y                  Float
   isPublicListed     Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
   memberships        Membership[]
   marketplaceListing MarketplaceListing?
 

@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsNumber, IsEnum } from 'class-validator';
+import { IsOptional, IsString, IsNumber, IsEnum, Min } from 'class-validator';
 import { RoomType } from '@prisma/client';
 
 export class UpdateRoomDto {
@@ -11,11 +11,17 @@ export class UpdateRoomDto {
   roomType?: RoomType;
 
   @IsOptional()
+  @IsNumber()
+  @Min(1)
+  capacity?: number;
+
+  @IsOptional()
   @IsString()
   genderRestriction?: string;
 
   @IsOptional()
   @IsNumber()
+  @Min(0)
   baseRent?: number;
 
   @IsOptional()
@@ -28,9 +34,11 @@ export class UpdateRoomDto {
 
   @IsOptional()
   @IsNumber()
+  @Min(1)
   width?: number;
 
   @IsOptional()
   @IsNumber()
+  @Min(1)
   height?: number;
 }

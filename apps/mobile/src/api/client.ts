@@ -2,6 +2,7 @@ import {
   ApiResponse,
   PG,
   BlueprintData,
+  DigitalTwinConfig,
   Membership,
   JoinCode,
   MembershipStatus,
@@ -214,6 +215,36 @@ export class ApiClient {
     return this.request(`/pgs/${pgId}/blueprint/seats`, {
       method: 'PATCH',
       body: JSON.stringify(seatUpdates),
+    });
+  }
+
+  // Digital Twin API
+  static fetchDigitalTwin(pgId: string) {
+    return this.request<DigitalTwinConfig>(`/pgs/${pgId}/digital-twin`);
+  }
+
+  static fetchPublicDigitalTwin(pgId: string) {
+    return this.request(`/pgs/${pgId}/digital-twin/public`);
+  }
+
+  static saveDigitalTwin(pgId: string, digitalTwin: any) {
+    return this.request(`/pgs/${pgId}/digital-twin`, {
+      method: 'POST',
+      body: JSON.stringify({ digitalTwin }),
+    });
+  }
+
+  static updateDigitalTwinLayout(pgId: string, updates: any[]) {
+    return this.request(`/pgs/${pgId}/digital-twin/layout`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    });
+  }
+
+  static updateDigitalTwinObject(pgId: string, updates: any[]) {
+    return this.request(`/pgs/${pgId}/digital-twin/object`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
     });
   }
 
